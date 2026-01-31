@@ -27,6 +27,11 @@ export const workspaceRoutes = {
                         autoSync: { enabled: true, syncOnChanges: true, intervalSeconds: 60, paused: false },
                         chatInputEnterToSend: true,
                         showHiddenFiles: false,
+                        editorFont: "sans",
+                        chatPanelOpen: false,
+                        activeChatSessionId: null,
+                        mainViewMode: "notes",
+                        sidebarConfig: { width: 280, collapsed: false, favoriteFolders: [], expandedFolders: [] },
                     };
                     await Bun.write(`${getNomendexPath()}/workspace.json`, JSON.stringify(defaultWorkspace, null, 2));
 

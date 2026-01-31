@@ -1,29 +1,14 @@
 import { useState, useEffect } from "react";
-import { Settings, GitBranch, Bot, HelpCircle } from "lucide-react";
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-} from "./ui/sidebar";
-import { baseRegistry } from "@/registry/registry";
+import { Settings, Bot, Zap, CheckSquare, FolderKanban, RefreshCw } from "lucide-react";
 import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
 import { useRouting } from "@/hooks/useRouting";
-import { PluginIcon } from "@/types/Plugin";
-import { getIcon } from "./PluginViewIcons";
 import { useTheme } from "@/hooks/useTheme";
-import { TITLE_BAR_HEIGHT } from "./Layout";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { SidebarFileTree } from "./SidebarFileTree";
+import { TITLE_BAR_HEIGHT } from "./Layout";
 
 export function WorkspaceSidebar() {
-    const plugins = Object.values(baseRegistry);
-    const { workspace, addNewTab, setActiveTabId } = useWorkspaceContext();
+    const { mainViewMode, setMainViewMode, setActiveTabId } = useWorkspaceContext();
     const { navigate, currentPath } = useRouting();
     const { currentTheme } = useTheme();
     const [appVersion, setAppVersion] = useState("...");
@@ -35,211 +20,153 @@ export function WorkspaceSidebar() {
             .catch(() => setAppVersion("dev"));
     }, []);
 
-    const handleAddPlugin = async (plugin: { id: string; name: string; icon: PluginIcon }) => {
-        // If a tab for this plugin and view already exists, focus it
-        const existing = workspace.tabs.find((t) => t.pluginInstance.plugin.id === plugin.id && t.pluginInstance.viewId === "default");
-
-        if (existing) {
-            if (currentPath != "/") {
-                navigate("/");
-            }
-            setActiveTabId(existing.id);
-            return;
-        }
-
-        if (currentPath != "/") {
+    const handleViewModeClick = (mode: "notes" | "todos" | "projects") => {
+        if (currentPath !== "/") {
             navigate("/");
         }
-
-        const newTab = await addNewTab({ pluginMeta: plugin, view: "default", props: {} });
-        if (newTab) {
-            setActiveTabId(newTab.id);
-        }
+        setMainViewMode(mode);
+        // Clear active tab so the main view shows (not a tab's content)
+        setActiveTabId(null);
     };
 
     const handleNavigate = (path: string) => {
         navigate(path);
     };
 
-    return (
-        <Sidebar
-            className="backdrop-blur-xl border-r"
+    const SidebarButton = ({
+        onClick,
+        isActive,
+        icon: Icon,
+        label,
+    }: {
+        onClick: () => void;
+        isActive?: boolean;
+        icon: React.ComponentType<{ className?: string }>;
+        label: string;
+    }) => (
+        <button
+            onClick={onClick}
+            className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors text-sm"
             style={{
-                backgroundColor: currentTheme.styles.surfaceSecondary,
-                borderColor: currentTheme.styles.borderDefault
+                color: currentTheme.styles.contentPrimary,
+                backgroundColor: isActive ? currentTheme.styles.surfaceAccent : "transparent",
+            }}
+            onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
+            }}
+            onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = isActive ? currentTheme.styles.surfaceAccent : "transparent";
             }}
         >
-            <SidebarHeader
-                style={{
-                    background: `linear-gradient(to bottom, ${currentTheme.styles.surfaceTertiary}40, transparent)`,
-                    height: `${TITLE_BAR_HEIGHT}px`,
-                    minHeight: `${TITLE_BAR_HEIGHT}px`,
-                }}
-            ></SidebarHeader>
+            <Icon className="size-4 shrink-0" />
+            <span className="truncate">{label}</span>
+        </button>
+    );
 
-            <SidebarContent>
-                <SidebarGroup>
-                    <SidebarGroupLabel style={{ color: currentTheme.styles.contentSecondary }}>Workspace</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            {plugins.filter(p => p.id !== 'chat').map((plugin) => {
-                                const IconComponent = getIcon(plugin.icon);
-                                return (
-                                    <SidebarMenuItem key={plugin.id}>
-                                        <SidebarMenuButton
-                                            onClick={() => handleAddPlugin(plugin)}
-                                            className="cursor-pointer transition-all duration-200"
-                                            style={{
-                                                color: currentTheme.styles.contentPrimary
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.backgroundColor = 'transparent';
-                                            }}
-                                        >
-                                            <IconComponent className="size-4" />
-                                            <span>{plugin.name || plugin.id}</span>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                );
-                            })}
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    onClick={() => handleNavigate("/agents")}
-                                    className="cursor-pointer transition-all duration-200"
-                                    style={{ color: currentTheme.styles.contentPrimary }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'transparent';
-                                    }}
-                                >
-                                    <Bot className="size-4" />
-                                    <span>Agents</span>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            {plugins.filter(p => p.id === 'chat').map((plugin) => {
-                                const IconComponent = getIcon(plugin.icon);
-                                return (
-                                    <SidebarMenuItem key={plugin.id}>
-                                        <SidebarMenuButton
-                                            onClick={() => handleAddPlugin(plugin)}
-                                            className="cursor-pointer transition-all duration-200"
-                                            style={{
-                                                color: currentTheme.styles.contentPrimary
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.backgroundColor = 'transparent';
-                                            }}
-                                        >
-                                            <IconComponent className="size-4" />
-                                            <span>{plugin.name || plugin.id}</span>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                );
-                            })}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-
-                {plugins.length === 0 && (
-                    <SidebarGroup>
-                        <SidebarGroupContent>
-                            <div
-                                className="p-4 text-center text-sm rounded-lg border shadow-sm"
-                                style={{
-                                    color: currentTheme.styles.contentSecondary,
-                                    backgroundColor: currentTheme.styles.surfaceMuted,
-                                    borderColor: currentTheme.styles.borderDefault
-                                }}
-                            >
-                                No plugins available
-                            </div>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                )}
-            </SidebarContent>
-
-            <SidebarFooter
-                style={{
-                    background: `linear-gradient(to top, ${currentTheme.styles.surfaceTertiary}40, transparent)`
-                }}
+    return (
+        <div
+            className="h-full flex flex-col overflow-hidden"
+            style={{
+                backgroundColor: currentTheme.styles.surfaceSecondary,
+                borderRight: `1px solid ${currentTheme.styles.borderDefault}`,
+            }}
+        >
+            {/* Header with Workspace Switcher - accounts for title bar */}
+            <div
+                className="shrink-0 px-2"
+                style={{ paddingTop: TITLE_BAR_HEIGHT + 8 }}
             >
-                <SidebarGroup>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    onClick={() => handleNavigate("/sync")}
-                                    className="cursor-pointer transition-all duration-200"
-                                    style={{ color: currentTheme.styles.contentPrimary }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'transparent';
-                                    }}
-                                >
-                                    <GitBranch className="size-4" />
-                                    <span>Sync</span>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    onClick={() => handleNavigate("/settings")}
-                                    className="cursor-pointer transition-all duration-200"
-                                    style={{ color: currentTheme.styles.contentPrimary }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'transparent';
-                                    }}
-                                >
-                                    <Settings className="size-4" />
-                                    <span>Settings</span>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    onClick={() => handleNavigate("/help")}
-                                    className="cursor-pointer transition-all duration-200"
-                                    style={{ color: currentTheme.styles.contentPrimary }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'transparent';
-                                    }}
-                                >
-                                    <HelpCircle className="size-4" />
-                                    <span>Help</span>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-                <div className="px-2 py-1">
-                    <WorkspaceSwitcher />
-                </div>
-                <div
-                    className="p-2 rounded-lg mx-2 mb-2 border shadow-sm"
-                    style={{
-                        backgroundColor: currentTheme.styles.surfaceMuted,
-                        borderColor: currentTheme.styles.borderDefault
-                    }}
-                >
-                    <div className="text-xs" style={{ color: currentTheme.styles.contentSecondary }}>
-                        Nomendex v{appVersion}
+                <WorkspaceSwitcher />
+            </div>
+
+            {/* Main Content - File Tree */}
+            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+                {/* Favorites Section - placeholder for Phase 3 */}
+                {/* <div className="px-2 py-2">
+                    <div className="text-xs font-medium mb-1 px-1" style={{ color: currentTheme.styles.contentSecondary }}>
+                        Favorites
                     </div>
+                </div> */}
+
+                {/* Files Section - embedded file tree */}
+                <div className="flex-1 overflow-hidden flex flex-col min-h-0 px-1">
+                    <div
+                        className="text-xs font-medium mb-1 px-2 pt-2 shrink-0"
+                        style={{ color: currentTheme.styles.contentSecondary }}
+                    >
+                        Files
+                    </div>
+                    <SidebarFileTree />
                 </div>
-            </SidebarFooter>
-        </Sidebar>
+            </div>
+
+            {/* View Mode Buttons with Separator */}
+            <div className="shrink-0 px-2 pb-2">
+                <div
+                    className="border-t pt-2 mb-2"
+                    style={{ borderColor: currentTheme.styles.borderDefault }}
+                >
+                    <SidebarButton
+                        onClick={() => handleViewModeClick("todos")}
+                        isActive={mainViewMode === "todos" && currentPath === "/"}
+                        icon={CheckSquare}
+                        label="Todos"
+                    />
+                    <SidebarButton
+                        onClick={() => handleViewModeClick("projects")}
+                        isActive={mainViewMode === "projects" && currentPath === "/"}
+                        icon={FolderKanban}
+                        label="Projects"
+                    />
+                </div>
+
+                {/* Special Files Section with Separator */}
+                <div
+                    className="border-t pt-2 mb-2"
+                    style={{ borderColor: currentTheme.styles.borderDefault }}
+                >
+                    <SidebarButton
+                        onClick={() => handleNavigate("/agents")}
+                        isActive={currentPath === "/agents"}
+                        icon={Bot}
+                        label="Agents"
+                    />
+                    <SidebarButton
+                        onClick={() => handleNavigate("/skills")}
+                        isActive={currentPath === "/skills"}
+                        icon={Zap}
+                        label="Skills"
+                    />
+                    {/* CLAUDE.md - placeholder for Phase 5 */}
+                    {/* <SidebarButton
+                        onClick={() => {}}
+                        icon={FileCode}
+                        label="CLAUDE.md"
+                    /> */}
+                </div>
+
+                {/* Sync & Settings */}
+                <SidebarButton
+                    onClick={() => handleNavigate("/sync")}
+                    isActive={currentPath === "/sync"}
+                    icon={RefreshCw}
+                    label="Sync"
+                />
+                <SidebarButton
+                    onClick={() => handleNavigate("/settings")}
+                    isActive={currentPath === "/settings"}
+                    icon={Settings}
+                    label="Settings"
+                />
+
+                {/* Version display */}
+                <div
+                    className="text-xs mt-2 px-1 opacity-50"
+                    style={{ color: currentTheme.styles.contentSecondary }}
+                >
+                    v{appVersion}
+                </div>
+            </div>
+        </div>
     );
 }

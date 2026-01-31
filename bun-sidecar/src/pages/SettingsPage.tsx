@@ -231,12 +231,17 @@ function SettingsContent() {
     const [recordingKeys, setRecordingKeys] = useState<string[]>([]);
     const { setTheme, themes, currentTheme } = useTheme();
     const { shortcuts, updateShortcut, resetShortcut, resetAllShortcuts } = useKeyboardShortcuts();
-    const { chatInputEnterToSend, setChatInputEnterToSend, workspace } = useWorkspaceContext();
+    const { chatInputEnterToSend, setChatInputEnterToSend, editorFont, setEditorFont, workspace } = useWorkspaceContext();
 
     // Local state for pending preference change
     const [pendingEnterToSend, setPendingEnterToSend] = useState<boolean | null>(null);
     const [savingPreference, setSavingPreference] = useState(false);
     const [savedPreference, setSavedPreference] = useState(false);
+
+    // Local state for pending editor font change
+    const [pendingEditorFont, setPendingEditorFont] = useState<"sans" | "serif" | null>(null);
+    const [savingEditorFont, setSavingEditorFont] = useState(false);
+    const [savedEditorFont, setSavedEditorFont] = useState(false);
 
     // Debug logging
     useEffect(() => {
@@ -298,6 +303,58 @@ function SettingsContent() {
 
     const currentValue = pendingEnterToSend !== null ? pendingEnterToSend : chatInputEnterToSend;
     const hasUnsavedChanges = pendingEnterToSend !== null && pendingEnterToSend !== chatInputEnterToSend;
+
+    // Editor font computed values
+    const currentEditorFont = pendingEditorFont !== null ? pendingEditorFont : editorFont;
+    const hasUnsavedEditorFont = pendingEditorFont !== null && pendingEditorFont !== editorFont;
+
+    const handleSaveEditorFont = async () => {
+        if (pendingEditorFont === null) return;
+
+        console.log("[Preferences] Saving editorFont:", pendingEditorFont);
+        setSavingEditorFont(true);
+        setSavedEditorFont(false);
+
+        try {
+            // Fetch current workspace state from server
+            const fetchResponse = await fetch("/api/workspace");
+            const fetchResult = await fetchResponse.json();
+
+            if (!fetchResult.success) {
+                throw new Error("Failed to fetch current workspace");
+            }
+
+            // Merge with new preference
+            const updatedWorkspace = {
+                ...fetchResult.data,
+                editorFont: pendingEditorFont,
+            };
+
+            // Save directly to API
+            const saveResponse = await fetch("/api/workspace", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedWorkspace),
+            });
+            const saveResult = await saveResponse.json();
+
+            if (!saveResult.success) {
+                throw new Error("Failed to save workspace");
+            }
+
+            // Update local state
+            setEditorFont(pendingEditorFont);
+
+            setSavedEditorFont(true);
+            setPendingEditorFont(null);
+            // Clear the saved indicator after 2 seconds
+            setTimeout(() => setSavedEditorFont(false), 2000);
+        } catch (error) {
+            console.error("[Preferences] Save failed:", error);
+        } finally {
+            setSavingEditorFont(false);
+        }
+    };
 
     // Secrets state
     const [secrets, setSecrets] = useState<SecretInfo[]>([]);
@@ -746,6 +803,67 @@ function SettingsContent() {
                             <div className="pt-4 text-xs" style={{ color: currentTheme.styles.contentTertiary }}>
                                 Debug: Current saved value = {String(chatInputEnterToSend)}
                             </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Editor Typography</CardTitle>
+                            <CardDescription>Customize how the note editor looks</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div className="space-y-0.5">
+                                    <Label className="text-base">
+                                        Editor Font
+                                    </Label>
+                                    <p className="text-sm" style={{ color: currentTheme.styles.contentSecondary }}>
+                                        Choose the font style for your notes
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Select
+                                        value={currentEditorFont}
+                                        onValueChange={(value) => {
+                                            setPendingEditorFont(value as "sans" | "serif");
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-[200px]">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="sans">Sans-serif (Inter)</SelectItem>
+                                            <SelectItem value="serif">Serif (Source Serif 4)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                            {hasUnsavedEditorFont && (
+                                <div className="flex items-center gap-2 pt-2">
+                                    <Button
+                                        onClick={handleSaveEditorFont}
+                                        disabled={savingEditorFont}
+                                        size="sm"
+                                    >
+                                        {savingEditorFont ? "Saving..." : "Save"}
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => setPendingEditorFont(null)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                </div>
+                            )}
+                            {savedEditorFont && (
+                                <div className="flex items-center gap-2 pt-2">
+                                    <Check className="h-4 w-4" style={{ color: currentTheme.styles.semanticSuccess }} />
+                                    <span className="text-sm" style={{ color: currentTheme.styles.semanticSuccess }}>
+                                        Saved successfully
+                                    </span>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </TabsContent>

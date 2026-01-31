@@ -162,28 +162,26 @@ export function WorkspaceManager({ open, onOpenChange }: WorkspaceManagerProps) 
                                                 {!isActive && (
                                                     <Button
                                                         variant="ghost"
-                                                        size="sm"
+                                                        size="icon"
+                                                        className="size-8"
                                                         onClick={() => handleSwitchWorkspace(workspace.id)}
                                                         title="Switch to this workspace"
                                                     >
                                                         <Check className="size-4" />
-                                                        Switch
                                                     </Button>
                                                 )}
 
                                                 <Button
                                                     variant={isConfirming ? "destructive" : "ghost"}
-                                                    size="sm"
+                                                    size="icon"
+                                                    className="size-8"
                                                     onClick={() => handleRemoveWorkspace(workspace.id)}
                                                     disabled={isRemoving}
                                                     title={isConfirming ? "Click again to confirm" : "Remove workspace"}
                                                     onBlur={() => setConfirmRemoveId(null)}
                                                 >
                                                     {isConfirming ? (
-                                                        <>
-                                                            <AlertCircle className="size-4" />
-                                                            Confirm
-                                                        </>
+                                                        <AlertCircle className="size-4" />
                                                     ) : (
                                                         <Trash2 className="size-4" />
                                                     )}

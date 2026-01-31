@@ -61,9 +61,10 @@ export type ChatViewProps = {
     sessionId?: string;
     tabId: string;
     initialPrompt?: string;
+    onSessionChange?: (sessionId: string | null) => void;
 };
 
-export default function ChatView({ sessionId: initialSessionId, tabId, initialPrompt }: ChatViewProps) {
+export default function ChatView({ sessionId: initialSessionId, tabId, initialPrompt, onSessionChange }: ChatViewProps) {
     const { currentTheme } = useTheme();
     const { setTabName, updateTabProps, activeTab, setActiveTabId, chatInputEnterToSend } = useWorkspaceContext();
 
@@ -110,7 +111,6 @@ export default function ChatView({ sessionId: initialSessionId, tabId, initialPr
                 setCurrentAgentId("default");
             });
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Auto-focus input when tab becomes active or on initial load
@@ -162,6 +162,16 @@ export default function ChatView({ sessionId: initialSessionId, tabId, initialPr
             setTabName(tabId, "New Chat");
         }
     }, [messages, tabId, setTabName]);
+
+    // Notify parent of session changes (for panel mode)
+    // Use a ref to track the last reported sessionId to avoid infinite loops
+    const lastReportedSessionIdRef = useRef<string | null | undefined>(undefined);
+    useEffect(() => {
+        if (sessionId !== lastReportedSessionIdRef.current) {
+            lastReportedSessionIdRef.current = sessionId;
+            onSessionChange?.(sessionId ?? null);
+        }
+    }, [sessionId, onSessionChange]);
 
     async function loadSessionHistory(id: string) {
         try {
@@ -961,16 +971,14 @@ export default function ChatView({ sessionId: initialSessionId, tabId, initialPr
                         disabled={!!pendingPermission}
                         enterToSend={chatInputEnterToSend}
                     />
-                    <ProseMirrorPromptFooter className="justify-between">
-                        <div className="flex items-center gap-1">
-                            <AgentSelector
-                                currentAgentId={currentAgentId}
-                                onAgentChange={setCurrentAgentId}
-                                disabled={isLoading}
-                            />
+                    <ProseMirrorPromptFooter className="justify-between gap-2">
+                        <AgentSelector
+                            currentAgentId={currentAgentId}
+                            onAgentChange={setCurrentAgentId}
+                            disabled={isLoading}
+                        />
+                        <div className="flex items-center gap-1 shrink-0">
                             <ProseMirrorPromptAttach disabled={!!pendingPermission} />
-                        </div>
-                        <div className="flex items-center gap-1">
                             {isLoading && (
                                 <Button
                                     type="button"

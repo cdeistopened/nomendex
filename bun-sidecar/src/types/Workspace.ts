@@ -22,6 +22,12 @@ export type GitAuthMode = z.infer<typeof GitAuthModeSchema>;
 export const NotesLocationSchema = z.enum(["root", "subfolder"]);
 export type NotesLocation = z.infer<typeof NotesLocationSchema>;
 
+export const EditorFontSchema = z.enum(["sans", "serif"]);
+export type EditorFont = z.infer<typeof EditorFontSchema>;
+
+export const MainViewModeSchema = z.enum(["notes", "todos", "projects"]);
+export type MainViewMode = z.infer<typeof MainViewModeSchema>;
+
 export const AutoSyncConfigSchema = z.object({
     enabled: z.boolean().default(true),
     syncOnChanges: z.boolean().default(true),
@@ -29,6 +35,14 @@ export const AutoSyncConfigSchema = z.object({
     paused: z.boolean().default(false),
 });
 export type AutoSyncConfig = z.infer<typeof AutoSyncConfigSchema>;
+
+export const SidebarConfigSchema = z.object({
+    width: z.number().default(280),
+    collapsed: z.boolean().default(false),
+    favoriteFolders: z.array(z.string()).default([]),
+    expandedFolders: z.array(z.string()).default([]),
+});
+export type SidebarConfig = z.infer<typeof SidebarConfigSchema>;
 
 export const WorkspaceStateSchema = z.object({
     tabs: z.array(WorkspaceTabSchema),
@@ -42,6 +56,16 @@ export const WorkspaceStateSchema = z.object({
     autoSync: AutoSyncConfigSchema.default({ enabled: true, syncOnChanges: true, intervalSeconds: 60, paused: false }),
     chatInputEnterToSend: z.boolean().default(true),
     showHiddenFiles: z.boolean().default(false),
+    editorFont: EditorFontSchema.default("sans"),
+    chatPanelOpen: z.boolean().default(false),
+    activeChatSessionId: z.string().nullable().default(null),
+    mainViewMode: MainViewModeSchema.default("notes"),
+    sidebarConfig: SidebarConfigSchema.default({
+        width: 280,
+        collapsed: false,
+        favoriteFolders: [],
+        expandedFolders: [],
+    }),
 });
 
 export type WorkspaceTab = z.infer<typeof WorkspaceTabSchema>;

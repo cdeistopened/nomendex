@@ -11,6 +11,7 @@ import { HelpPage } from "./pages/HelpPage";
 import { SyncPage } from "./pages/SyncPage";
 import { ConflictResolvePage } from "./pages/ConflictResolvePage";
 import { AgentsPage } from "./pages/AgentsPage";
+import { SkillsPage } from "./pages/SkillsPage";
 import { McpServersPage } from "./pages/McpServersPage";
 import { McpServerFormPage } from "./pages/McpServerFormPage";
 import { NewAgentPage } from "./pages/NewAgentPage";
@@ -111,6 +112,7 @@ export function App() {
                                                 <Route path="/settings" element={<SettingsPage />} />
                                                 <Route path="/help" element={<HelpPage />} />
                                                 <Route path="/agents" element={<AgentsPage />} />
+                                                <Route path="/skills" element={<SkillsPage />} />
                                                 <Route path="/new-agent" element={<NewAgentPage />} />
                                                 <Route path="/mcp-servers" element={<McpServersPage />} />
                                                 <Route path="/mcp-servers/new" element={<McpServerFormPage />} />

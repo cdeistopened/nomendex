@@ -19,6 +19,7 @@ import { useCommandDialog } from "@/components/CommandDialogProvider";
 import { CreateNoteDialog } from "./create-note-dialog";
 import { DeleteNoteDialog } from "./delete-note-dialog";
 import { DeleteFolderDialog } from "./delete-folder-dialog";
+import { dispatchRefresh } from "@/lib/events";
 
 export function NotesBrowserView({ tabId }: { tabId: string }) {
     if (!tabId) {
@@ -124,6 +125,7 @@ export function NotesBrowserView({ tabId }: { tabId: string }) {
 
             const result = await notesAPI.getNotes({ showHiddenFiles });
             setNotes(result);
+            dispatchRefresh({ type: "notes-list" });
 
             setCreateDialogOpen(false);
             setNewNoteName("");
@@ -168,6 +170,7 @@ export function NotesBrowserView({ tabId }: { tabId: string }) {
                         // Refresh notes list after deletion
                         notesAPI.getNotes({ showHiddenFiles }).then(result => {
                             setNotes(result);
+                            dispatchRefresh({ type: "notes-list" });
                             if (selectedNote?.fileName === noteFileName) {
                                 setSelectedNote(result[0] || null);
                             }
@@ -204,6 +207,7 @@ export function NotesBrowserView({ tabId }: { tabId: string }) {
                         await loadFolders();
                         const result = await notesAPI.getNotes({ showHiddenFiles });
                         setNotes(result);
+                        dispatchRefresh({ type: "notes-list" });
                     }}
                 />
             ),
@@ -215,6 +219,7 @@ export function NotesBrowserView({ tabId }: { tabId: string }) {
             await notesAPI.createFolder({ name, parentPath: parentPath ?? undefined });
             toast.success(`Created folder "${name}"`);
             await loadFolders();
+            dispatchRefresh({ type: "notes-list" });
         } catch (err) {
             console.error("Failed to create folder:", err);
             toast.error("Failed to create folder");
@@ -228,6 +233,7 @@ export function NotesBrowserView({ tabId }: { tabId: string }) {
             await loadFolders();
             const notesResult = await notesAPI.getNotes({ showHiddenFiles });
             setNotes(notesResult);
+            dispatchRefresh({ type: "notes-list" });
         } catch (err) {
             console.error("Failed to rename folder:", err);
             toast.error("Failed to rename folder");
@@ -246,6 +252,7 @@ export function NotesBrowserView({ tabId }: { tabId: string }) {
             toast.success(`Moved to ${folderName}`);
             const result = await notesAPI.getNotes({ showHiddenFiles });
             setNotes(result);
+            dispatchRefresh({ type: "notes-list" });
         } catch (err) {
             console.error("Failed to move note:", err);
             toast.error("Failed to move note");

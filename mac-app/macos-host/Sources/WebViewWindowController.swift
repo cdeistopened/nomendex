@@ -4,8 +4,7 @@ import WebKit
 class WebViewWindowController: NSWindowController, WKNavigationDelegate, NSWindowDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
     private var titleBarDragMonitor: Any?
-    private let titleBarHeight: CGFloat = 52
-    private let sidebarWidth: CGFloat = 240  // Only allow window drag from sidebar area
+    private let titleBarHeight: CGFloat = 38  // Standard macOS title bar height
     
     override func keyDown(with event: NSEvent) {
         // Handle Cmd+K to open command palette
@@ -94,12 +93,10 @@ class WebViewWindowController: NSWindowController, WKNavigationDelegate, NSWindo
             let locationInWindow = event.locationInWindow
             let windowHeight = contentView.bounds.height
             let isInTitleBar = locationInWindow.y > windowHeight - self.titleBarHeight
-            // Only allow window drag from the sidebar area (left side), not the tabs area
-            let isInSidebarArea = locationInWindow.x < self.sidebarWidth
 
             switch event.type {
             case .leftMouseDown:
-                if isInTitleBar && isInSidebarArea {
+                if isInTitleBar {
                     mouseDownEvent = event
                     mouseDownLocation = NSEvent.mouseLocation
                 }

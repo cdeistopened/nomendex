@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { PluginInstance, PluginBase, SerializablePlugin } from "@/types/Plugin";
-import { WorkspaceState, WorkspaceTab, WorkspaceStateSchema, ProjectPreferences, GitAuthMode, NotesLocation, AutoSyncConfig } from "@/types/Workspace";
+import { WorkspaceState, WorkspaceTab, WorkspaceStateSchema, ProjectPreferences, GitAuthMode, NotesLocation, AutoSyncConfig, EditorFont, MainViewMode, SidebarConfig } from "@/types/Workspace";
 import { type RouteParams } from "./useRouting";
 import { emit } from "@/lib/events";
 
@@ -17,6 +17,11 @@ export function useWorkspace(_initialRoute?: RouteParams) {
         autoSync: { enabled: true, syncOnChanges: true, intervalSeconds: 60, paused: false },
         chatInputEnterToSend: true,
         showHiddenFiles: false,
+        editorFont: "sans",
+        chatPanelOpen: false,
+        activeChatSessionId: null,
+        mainViewMode: "notes",
+        sidebarConfig: { width: 280, collapsed: false, favoriteFolders: [], expandedFolders: [] },
     });
     const [loading, setLoading] = useState(true);
     const initialRouteHandledRef = useRef(false);
@@ -577,6 +582,105 @@ export function useWorkspace(_initialRoute?: RouteParams) {
         [updateWorkspace]
     );
 
+    // Editor font
+    const setEditorFont = useCallback(
+        (font: EditorFont) => {
+            updateWorkspace((prev) => ({ ...prev, editorFont: font }));
+        },
+        [updateWorkspace]
+    );
+
+    // Chat panel
+    const setChatPanelOpen = useCallback(
+        (open: boolean) => {
+            updateWorkspace((prev) => ({ ...prev, chatPanelOpen: open }));
+        },
+        [updateWorkspace]
+    );
+
+    const toggleChatPanel = useCallback(() => {
+        updateWorkspace((prev) => ({ ...prev, chatPanelOpen: !prev.chatPanelOpen }));
+    }, [updateWorkspace]);
+
+    const setActiveChatSessionId = useCallback(
+        (sessionId: string | null) => {
+            updateWorkspace((prev) => ({ ...prev, activeChatSessionId: sessionId }));
+        },
+        [updateWorkspace]
+    );
+
+    // Main view mode (notes, todos, projects)
+    const setMainViewMode = useCallback(
+        (mode: MainViewMode) => {
+            updateWorkspace((prev) => ({ ...prev, mainViewMode: mode }));
+        },
+        [updateWorkspace]
+    );
+
+    // Sidebar config
+    const setSidebarWidth = useCallback(
+        (width: number) => {
+            updateWorkspace((prev) => ({
+                ...prev,
+                sidebarConfig: { ...prev.sidebarConfig, width },
+            }));
+        },
+        [updateWorkspace]
+    );
+
+    const toggleFavoriteFolder = useCallback(
+        (path: string) => {
+            updateWorkspace((prev) => {
+                const favorites = prev.sidebarConfig.favoriteFolders;
+                const newFavorites = favorites.includes(path)
+                    ? favorites.filter((f) => f !== path)
+                    : [...favorites, path];
+                return {
+                    ...prev,
+                    sidebarConfig: { ...prev.sidebarConfig, favoriteFolders: newFavorites },
+                };
+            });
+        },
+        [updateWorkspace]
+    );
+
+    const setExpandedFolders = useCallback(
+        (paths: string[]) => {
+            updateWorkspace((prev) => ({
+                ...prev,
+                sidebarConfig: { ...prev.sidebarConfig, expandedFolders: paths },
+            }));
+        },
+        [updateWorkspace]
+    );
+
+    const setSidebarConfig = useCallback(
+        (config: Partial<SidebarConfig>) => {
+            updateWorkspace((prev) => ({
+                ...prev,
+                sidebarConfig: { ...prev.sidebarConfig, ...config },
+            }));
+        },
+        [updateWorkspace]
+    );
+
+    const setSidebarCollapsed = useCallback(
+        (collapsed: boolean) => {
+            updateWorkspace((prev) => ({
+                ...prev,
+                sidebarConfig: { ...prev.sidebarConfig, collapsed },
+            }));
+        },
+        [updateWorkspace]
+    );
+
+    const toggleSidebarCollapsed = useCallback(() => {
+        updateWorkspace((prev) => ({
+            ...prev,
+            sidebarConfig: { ...prev.sidebarConfig, collapsed: !prev.sidebarConfig.collapsed },
+        }));
+    }, [updateWorkspace]);
+
     return {
         // State
         workspace,
@@ -637,5 +741,29 @@ export function useWorkspace(_initialRoute?: RouteParams) {
         // Show hidden files
         showHiddenFiles: workspace.showHiddenFiles,
         setShowHiddenFiles,
+
+        // Editor font
+        editorFont: workspace.editorFont,
+        setEditorFont,
+
+        // Chat panel
+        chatPanelOpen: workspace.chatPanelOpen,
+        setChatPanelOpen,
+        toggleChatPanel,
+        activeChatSessionId: workspace.activeChatSessionId,
+        setActiveChatSessionId,
+
+        // Main view mode
+        mainViewMode: workspace.mainViewMode,
+        setMainViewMode,
+
+        // Sidebar config
+        sidebarConfig: workspace.sidebarConfig,
+        setSidebarWidth,
+        setSidebarCollapsed,
+        toggleSidebarCollapsed,
+        toggleFavoriteFolder,
+        setExpandedFolders,
+        setSidebarConfig,
     };
 }

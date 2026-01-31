@@ -1,6 +1,6 @@
 import { X, Plus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent } from "./ui/card"; // Card used for loading state
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { View } from "./View";
@@ -9,10 +9,12 @@ import { getIcon } from "./PluginViewIcons";
 import { useState, useEffect } from "react";
 import { WorkspaceTab } from "@/types/Workspace";
 import { useTheme } from "@/hooks/useTheme";
-import { TITLE_BAR_HEIGHT } from "./Layout";
+import { NotesBrowserView } from "@/features/notes/browser-view";
+import { TodosBrowserView } from "@/features/todos/browser-view";
+import { ProjectsBrowserView } from "@/features/projects/projects-browser-view";
 
 export function Workspace() {
-    const { workspace, loading, activeTab, closeTab, setActiveTabId, reorderTabs } =
+    const { workspace, loading, activeTab, closeTab, setActiveTabId, reorderTabs, mainViewMode } =
         useWorkspaceContext();
     const [draggedTabIndex, setDraggedTabIndex] = useState<number | null>(null);
     const [dropIndicator, setDropIndicator] = useState<{ index: number; side: 'left' | 'right' } | null>(null);
@@ -94,18 +96,26 @@ export function Workspace() {
         );
     }
 
-    if (workspace.tabs.length === 0) {
+    // Render the main view based on mainViewMode
+    const renderMainView = () => {
+        switch (mainViewMode) {
+            case "notes":
+                return <NotesBrowserView tabId="main-view" />;
+            case "todos":
+                return <TodosBrowserView />;
+            case "projects":
+                return <ProjectsBrowserView tabId="main-view" />;
+            default:
+                return <NotesBrowserView tabId="main-view" />;
+        }
+    };
+
+    // Show main view when no active tab (includes when no tabs exist)
+    if (!activeTab) {
         return (
-            <div className="flex h-full">
-                <div className="flex flex-col flex-1 min-w-0">
-                    <div className="flex flex-col items-center justify-center flex-1 text-center p-6">
-                        <Card className="max-w-md w-full">
-                            <CardHeader>
-                                <CardTitle>Welcome to your Workspace</CardTitle>
-                                <CardDescription>Get started by using the command menu (⌘K) to open notes or todos.</CardDescription>
-                            </CardHeader>
-                        </Card>
-                    </div>
+            <div className="flex h-full w-full overflow-hidden">
+                <div className="flex flex-col flex-1 min-w-0 h-full min-h-0">
+                    {renderMainView()}
                 </div>
             </div>
         );
@@ -125,10 +135,11 @@ export function Workspace() {
                     className="flex flex-col h-full min-h-0 overflow-hidden"
                 >
                     <div
-                        className="flex items-center backdrop-blur w-full flex-shrink-0 sticky top-0 z-50"
+                        className="flex items-center backdrop-blur w-full flex-shrink-0 sticky top-0 z-50 border-b"
                         style={{
                             backgroundColor: currentTheme.styles.surfaceSecondary,
-                            height: `${TITLE_BAR_HEIGHT}px`,
+                            borderColor: currentTheme.styles.borderDefault,
+                            height: '32px',
                         }}
                         id="workspace-tabs-header"
                     >

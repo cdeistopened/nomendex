@@ -80,7 +80,7 @@ export function NotesView(props: NotesViewProps) {
     if (!tabId) {
         throw new Error("tabId is required");
     }
-    const { activeTab, setTabName, openTab } = useWorkspaceContext();
+    const { activeTab, setTabName, openTab, editorFont } = useWorkspaceContext();
     const { loading, error, setLoading, setError } = usePlugin();
     const [note, setNote] = useState<Note | null>(null);
     const [content, setContent] = useState("");
@@ -1388,7 +1388,7 @@ export function NotesView(props: NotesViewProps) {
                                 <div className="w-full max-w-4xl mx-auto px-6 py-4">
                                     <div
                                         ref={editorRef}
-                                        className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none focus:outline-none editor-content"
+                                        className={cn("prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none focus:outline-none editor-content", editorFont === "serif" && "editor-serif")}
                                         style={
                                             {
                                                 "--tw-prose-body": currentTheme.styles.contentPrimary,
