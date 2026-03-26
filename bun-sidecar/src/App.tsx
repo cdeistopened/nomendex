@@ -15,6 +15,7 @@ import { McpServersPage } from "./pages/McpServersPage";
 import { McpServerFormPage } from "./pages/McpServerFormPage";
 import { NewAgentPage } from "./pages/NewAgentPage";
 import { TestEditorPage } from "./features/test-editor";
+import { SkillStorePage } from "./pages/SkillStorePage";
 import { Toaster } from "@/components/ui/sonner";
 import { WorkspaceProvider } from "./contexts/WorkspaceContext";
 import { KeyboardShortcutsProvider } from "./contexts/KeyboardShortcutsContext";
@@ -117,6 +118,7 @@ export function App() {
                                                 <Route path="/mcp-servers/:serverId/edit" element={<McpServerFormPage />} />
                                                 <Route path="/sync" element={<SyncPage />} />
                                                 <Route path="/sync/resolve" element={<ConflictResolvePage />} />
+                                                <Route path="/skill-store" element={<SkillStorePage />} />
                                                 <Route path="/test-editor" element={<TestEditorPage />} />
 
                                                 {/* Catch-all redirect to root */}

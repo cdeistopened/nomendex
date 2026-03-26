@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings, GitBranch, Bot, HelpCircle } from "lucide-react";
+import { Settings, GitBranch, Bot, HelpCircle, Package } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
@@ -119,6 +119,22 @@ export function WorkspaceSidebar() {
                                 >
                                     <Bot className="size-4" />
                                     <span>Agents</span>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    onClick={() => handleNavigate("/skill-store")}
+                                    className="cursor-pointer transition-all duration-200"
+                                    style={{ color: currentTheme.styles.contentPrimary }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.backgroundColor = currentTheme.styles.surfaceAccent;
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.backgroundColor = 'transparent';
+                                    }}
+                                >
+                                    <Package className="size-4" />
+                                    <span>Skill Store</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                             {plugins.filter(p => p.id === 'chat').map((plugin) => {
